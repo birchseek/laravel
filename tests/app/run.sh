@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Follows the README in a new Laravel app that has this package and Filament, and sends it the events of
-# birchseek/integrations. Run it in the folder of the app.
+# Follows the README in a new Laravel app that has this package, and sends it the events of birchseek/integrations.
+# With Filament in the app, it also opens the resource. Run it in the folder of the app.
 # Usage: [PORT=8000] run.sh <folder of birchseek/integrations>
 set -euo pipefail
 port=${PORT:-8000}
@@ -8,13 +8,11 @@ integrations=$(realpath "$1")
 here=$(dirname "$(realpath "$0")")
 export BIRCHSEEK_SECRET=whsec_test APP_URL=http://127.0.0.1:$port
 
-php artisan filament:install --panels --no-interaction
-for tag in config starter filament; do php artisan vendor:publish --tag=birchseek-$tag; done
+for tag in config starter; do php artisan vendor:publish --tag=birchseek-$tag; done
 php artisan storage:link --force
 php artisan migrate --force
 sed -i "s|'handler' => null|'handler' => App\\\\BirchSeek\\\\SaveBlogPost::class|" config/birchseek.php
 cp "$here/routes.php" routes/web.php
-cp "$here/FilamentTest.php" tests/Feature/
 
 for publish in false true; do
   sed -i "s/'publish' => .*,/'publish' => $publish,/" config/birchseek.php
@@ -33,4 +31,9 @@ grep -q 'published' check.log
 ls storage/app/public/birchseek
 
 php artisan optimize:clear
-php artisan test --filter=FilamentTest
+if [ -d vendor/filament ]; then
+  php artisan filament:install --panels --no-interaction
+  php artisan vendor:publish --tag=birchseek-filament
+  cp "$here/FilamentTest.php" tests/Feature/
+  php artisan test --filter=FilamentTest
+fi

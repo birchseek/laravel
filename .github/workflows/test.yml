@@ -37,14 +37,15 @@ jobs:
 
   # A new app with the starter gets signed events from the tool that checks each BirchSeek receiver.
   app:
-    name: app, PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}, Filament ${{ matrix.filament }}
+    name: app, PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}${{ matrix.filament && format(', Filament {0}', matrix.filament) }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
         include:
-          - { php: "8.2", laravel: "12", filament: "4" }
+          - { php: "8.2", laravel: "12" }
+          - { php: "8.3", laravel: "12", filament: "4" }
           - { php: "8.5", laravel: "13", filament: "5" }
     steps:
       - uses: actions/checkout@v7
@@ -66,7 +67,7 @@ jobs:
         working-directory: app
         run: |
           composer config repositories.birchseek path ../package
-          composer require --no-interaction --no-progress "birchseek/laravel:@dev" "filament/filament:^${{ matrix.filament }}.0"
+          composer require --no-interaction --no-progress "birchseek/laravel:@dev" ${{ matrix.filament && format('"filament/filament:^{0}.0"', matrix.filament) }}
       - name: Follow the README and send events
         working-directory: app
         run: ../package/tests/app/run.sh ../integrations
