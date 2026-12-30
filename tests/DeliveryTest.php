@@ -32,7 +32,7 @@ final class DeliveryTest extends TestCase
 
     public function test_answers_a_ping(): void
     {
-        $this->deliver(['event' => 'ping'])->assertOk()->assertExactJson(['ok' => true, 'receiver' => 'laravel/1.0.0']);
+        $this->deliver(['event' => 'ping'])->assertOk()->assertExactJson(['ok' => true, 'receiver' => 'laravel/1.0.1']);
     }
 
     public function test_a_test_event_checks_the_setup_and_writes_nothing(): void

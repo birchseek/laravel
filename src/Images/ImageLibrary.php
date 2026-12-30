@@ -28,8 +28,8 @@ final class ImageLibrary
 
     private const TIMEOUT_SECONDS = 10;
 
-    // BirchSeek waits 30 seconds for the answer.
-    private const TOTAL_SECONDS = 20;
+    // BirchSeek waits 30 seconds for the answer, and the last download can start at the end of this time.
+    private const TOTAL_SECONDS = 15;
 
     public function __construct(
         private readonly Factory $disks,
