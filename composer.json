@@ -1,0 +1,48 @@
+{
+    "name": "birchseek/laravel",
+    "description": "Receives SEO articles from BirchSeek in a Laravel app: signature check, typed article, image copies and repeated deliveries. Needs a paid BirchSeek plan.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://birchseek.com",
+    "keywords": ["laravel", "webhook", "blog", "seo", "articles", "cms", "filament", "structured data"],
+    "authors": [
+        { "name": "BirchSeek", "email": "contact@birchseek.com", "homepage": "https://birchseek.com" }
+    ],
+    "support": {
+        "email": "contact@birchseek.com",
+        "docs": "https://github.com/birchseek/laravel#readme",
+        "issues": "https://github.com/birchseek/laravel/issues",
+        "source": "https://github.com/birchseek/laravel"
+    },
+    "require": {
+        "php": "^8.2",
+        "ext-mbstring": "*",
+        "laravel/framework": "^12.0 || ^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.8",
+        "laravel/pint": "^1.27",
+        "orchestra/testbench": "^10.0 || ^11.0",
+        "phpunit/phpunit": "^11.5 || ^12.5"
+    },
+    "autoload": {
+        "psr-4": { "BirchSeek\\Laravel\\": "src" }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "BirchSeek\\Laravel\\Tests\\": "tests",
+            "App\\BirchSeek\\": "stubs/starter",
+            "App\\Models\\": "stubs/starter"
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "lint": "pint --test"
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["BirchSeek\\Laravel\\BirchSeekServiceProvider"]
+        }
+    }
+}

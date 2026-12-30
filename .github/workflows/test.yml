@@ -1,0 +1,92 @@
+name: Test
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package:
+    name: package, PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: "8.2", laravel: "12" }
+          - { php: "8.5", laravel: "13" }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer update --no-interaction --no-progress --with "laravel/framework:^${{ matrix.laravel }}.0"
+      - run: composer test
+      - run: composer analyse
+      - run: composer lint
+
+  # A new app with the starter gets signed events from the tool that checks each BirchSeek receiver.
+  app:
+    name: app, PHP ${{ matrix.php }}, Laravel ${{ matrix.laravel }}, Filament ${{ matrix.filament }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { php: "8.2", laravel: "12", filament: "4" }
+          - { php: "8.5", laravel: "13", filament: "5" }
+    env:
+      BIRCHSEEK_SECRET: whsec_test
+      APP_URL: http://127.0.0.1:8000
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          path: package
+      - uses: actions/checkout@v7
+        with:
+          repository: birchseek/integrations
+          path: integrations
+          sparse-checkout: |
+            tools
+            fixtures
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+      - run: composer create-project --no-interaction --no-progress "laravel/laravel:^${{ matrix.laravel }}.0" app
+      - name: Install the package and the starter
+        working-directory: app
+        run: |
+          composer config repositories.birchseek path ../package
+          composer require --no-interaction --no-progress "birchseek/laravel:@dev" "filament/filament:^${{ matrix.filament }}.0"
+          php artisan filament:install --panels --no-interaction
+          for tag in config starter filament; do php artisan vendor:publish --tag=birchseek-$tag; done
+          php artisan storage:link
+          php artisan migrate --force
+          sed -i "s|'handler' => null|'handler' => App\\\\BirchSeek\\\\SaveBlogPost::class|" config/birchseek.php
+          cp ../package/tests/app/routes.php routes/web.php
+          cp ../package/tests/app/FilamentTest.php tests/Feature/
+      - name: Send events to a new article that stays a draft
+        working-directory: app
+        run: ../package/tests/app/deliver.sh
+      - name: Send events to a new article that goes live at once
+        working-directory: app
+        run: |
+          sed -i "s|'publish' => false|'publish' => true|" config/birchseek.php
+          php artisan config:cache && php artisan route:cache
+          ../package/tests/app/deliver.sh
+          php artisan config:clear && php artisan route:clear
+      - name: Open the Filament pages
+        working-directory: app
+        run: php artisan test --filter=FilamentTest
