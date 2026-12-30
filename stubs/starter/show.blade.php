@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light dark">
     <title>{{ $post->seo_title ?: $post->title }}</title>
     <x-birchseek::head
         :title="$post->seo_title ?: $post->title"
@@ -12,6 +13,10 @@
         :image-alt="$post->image_alt"
         :schema="$post->schema"
     />
+    <style>
+        body { max-width: 70ch; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui; }
+        img, iframe { max-width: 100%; height: auto; }
+    </style>
 </head>
 <body>
     <article>
