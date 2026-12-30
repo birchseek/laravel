@@ -32,7 +32,6 @@ final class SetupTest extends TestCase
         yield 'an unknown disk' => [['birchseek.disk' => 'nope'], 'nope'];
         yield 'a cache that forgets' => [['birchseek.cache' => 'array'], 'array'];
         yield 'no storage link' => [['filesystems.links' => ['/nope' => '/files'], 'filesystems.disks.public.root' => '/files'], 'storage:link'];
-        yield 'a local address' => [['app.url' => 'http://localhost'], 'APP_URL'];
     }
 
     /**
@@ -43,11 +42,14 @@ final class SetupTest extends TestCase
     {
         config($config);
 
-        if (isset($config['app.url'])) {
-            url()->forceRootUrl($config['app.url']);
-        }
-
         $this->artisan('birchseek:check')->expectsOutputToContain($expected)->assertFailed();
+    }
+
+    public function test_names_an_address_that_birch_seek_cannot_reach(): void
+    {
+        url()->forceRootUrl('http://localhost');
+
+        $this->artisan('birchseek:check')->expectsOutputToContain('APP_URL')->assertFailed();
     }
 
     public function test_keeps_the_last_100_deliveries(): void
@@ -69,7 +71,7 @@ final class SetupTest extends TestCase
 
     public function test_the_head_component_escapes_its_values(): void
     {
-        $html = Blade::render('<x-birchseek::head title="A &quot;b&quot;" :schema="$schema" />', ['schema' => ['name' => '</script><b>']]);
+        $html = Blade::render('<x-birchseek::head :$title :$schema />', ['title' => 'A "b"', 'schema' => ['name' => '</script><b>']]);
 
         self::assertStringContainsString('{"name":"\u003C/script\u003E\u003Cb\u003E"}</script>', $html);
         self::assertStringContainsString('content="A &quot;b&quot;"', $html);

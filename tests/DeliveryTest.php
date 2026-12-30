@@ -2,6 +2,7 @@
 
 namespace BirchSeek\Laravel\Tests;
 
+use App\BirchSeek\SaveBlogPost;
 use App\Models\BlogPost;
 use BirchSeek\Laravel\Article;
 use BirchSeek\Laravel\ArticleHandler;
@@ -91,7 +92,7 @@ final class DeliveryTest extends TestCase
         config(['birchseek.handler' => FailingHandler::class]);
         $this->deliver($this->payload(), id: 'a')->assertStatus(500)->assertDontSee('password');
 
-        config(['birchseek.handler' => \App\BirchSeek\SaveBlogPost::class]);
+        config(['birchseek.handler' => SaveBlogPost::class]);
         $this->deliver($this->payload(), id: 'a')->assertOk();
     }
 

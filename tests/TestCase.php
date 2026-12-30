@@ -13,6 +13,13 @@ abstract class TestCase extends Testbench
 
     protected const SECRET = 'whsec_test';
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        url()->forceRootUrl('https://example.com');
+        url()->forceScheme('https');
+    }
+
     protected function getPackageProviders($app): array
     {
         return [BirchSeekServiceProvider::class];
@@ -21,7 +28,6 @@ abstract class TestCase extends Testbench
     protected function defineEnvironment($app): void
     {
         $app['config']->set([
-            'app.url' => 'https://example.com',
             'database.default' => 'testing',
             'birchseek.secret' => self::SECRET,
             'birchseek.handler' => SaveBlogPost::class,

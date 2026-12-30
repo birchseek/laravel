@@ -2,8 +2,8 @@
 
 namespace BirchSeek\Laravel\Webhook;
 
-use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Cache\LockProvider;
+use Illuminate\Contracts\Cache\Repository;
 
 /**
  * The last deliveries: to answer a repeated one with the same result, and to show the last one in birchseek:check.
