@@ -15,9 +15,16 @@ class FilamentTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+        // Filament lets a user without the FilamentUser contract in only here.
+        config(['app.env' => 'local']);
+        $this->actingAs(User::factory()->create());
+    }
+
     public function test_a_person_lists_and_publishes_an_article(): void
     {
-        $this->actingAs(User::factory()->create());
         $markdown = "Text\n\n<iframe src=\"https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ\"></iframe>";
         $post = BlogPost::create(['title' => 'Draft', 'slug' => 'draft', 'markdown' => $markdown, 'schema' => ['a' => 1]]);
 
@@ -35,8 +42,6 @@ class FilamentTest extends TestCase
 
     public function test_a_person_writes_a_post(): void
     {
-        $this->actingAs(User::factory()->create());
-
         Livewire::test(CreateBlogPost::class)
             ->fillForm(['title' => 'Mine', 'slug' => 'mine', 'markdown' => 'Text'])
             ->call('create')
