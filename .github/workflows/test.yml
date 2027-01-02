@@ -24,7 +24,7 @@ jobs:
       matrix:
         include:
           - { php: "8.2", laravel: "12" }
-          - { php: "8.5", laravel: "13" }
+          - { php: "8.6", laravel: "13" }
     steps:
       - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
@@ -47,7 +47,7 @@ jobs:
         include:
           - { php: "8.2", laravel: "12" }
           - { php: "8.3", laravel: "12", filament: "4" }
-          - { php: "8.5", laravel: "13", filament: "5" }
+          - { php: "8.6", laravel: "13", filament: "5" }
     steps:
       - uses: actions/checkout@v7
         with:

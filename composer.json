@@ -20,10 +20,10 @@
         "laravel/framework": "^12.0 || ^13.0"
     },
     "require-dev": {
-        "larastan/larastan": "^3.8",
-        "laravel/pint": "^1.27",
-        "orchestra/testbench": "^10.0 || ^11.0",
-        "phpunit/phpunit": "^11.5 || ^12.5"
+        "larastan/larastan": "^3.16",
+        "laravel/pint": "^1.30",
+        "orchestra/testbench": "^10.15 || ^11.5",
+        "phpunit/phpunit": "^11.5.58 || ^12.5.52 || ^13.4"
     },
     "autoload": {
         "psr-4": { "BirchSeek\\Laravel\\": "src" }
